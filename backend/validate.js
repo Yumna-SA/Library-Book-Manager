@@ -1,18 +1,29 @@
-// validate.js: checks the data BEFORE it reaches the database.
-// Return a message (text) when something is wrong, or null when all is fine.
-// forUpdate = true means fields may be missing (PATCH sends only some).
-function checkItem(body, forUpdate = false) {
-  if (!body || typeof body !== "object") return "Send a JSON body";
 
-  // TODO: replace "name" with your required text fields
-  for (const field of ["name"]) {
+function checkItem(body, forUpdate = false) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return "Send a valid JSON body";
+  }
+
+  const fields = ["title", "author", "genre"];
+
+  for (const field of fields) {
     if (!forUpdate || body[field] !== undefined) {
-      if (typeof body[field] !== "string" || body[field].trim() === "") {
-        return field + " is required and cannot be empty";
+      if (typeof body[field] !== "string" || !body[field].trim()) {
+        return field + " is required";
       }
     }
   }
-  // TODO: add number / date / true-false checks for your other fields
+
+  if (body.published_year !== undefined &&
+      (!Number.isInteger(body.published_year) || body.published_year < 0)) {
+    return "published_year must be a valid positive integer";
+  }
+
+  if (body.is_available !== undefined &&
+      typeof body.is_available !== "boolean") {
+    return "is_available must be true or false";
+  }
+
   return null;
 }
 
